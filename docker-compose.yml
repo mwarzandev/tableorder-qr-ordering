@@ -1,0 +1,61 @@
+# Runs the whole system: Postgres database + API + web app.
+#   1. copy .env.example .env   (then set JWT_SECRET and POSTGRES_PASSWORD)
+#   2. docker compose up -d --build
+#   3. docker compose exec server node src/scripts/seed.js   (demo data, only once; it wipes the database)
+#   4. open http://localhost:3000
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tableorder
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: tableorder
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tableorder -d tableorder"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      DATABASE_URL: postgresql://tableorder:${POSTGRES_PASSWORD}@db:5432/tableorder
+      DATABASE_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      APP_TZ: ${APP_TZ:-Asia/Karachi}
+      CLIENT_URL: ${PUBLIC_WEB_URL:-http://localhost:3000}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:3000}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
+      JAZZCASH_MERCHANT_ID: ${JAZZCASH_MERCHANT_ID:-}
+      JAZZCASH_PASSWORD: ${JAZZCASH_PASSWORD:-}
+      JAZZCASH_INTEGRITY_SALT: ${JAZZCASH_INTEGRITY_SALT:-}
+      JAZZCASH_ENV: ${JAZZCASH_ENV:-sandbox}
+      EASYPAISA_STORE_ID: ${EASYPAISA_STORE_ID:-}
+      EASYPAISA_HASH_KEY: ${EASYPAISA_HASH_KEY:-}
+      EASYPAISA_ENV: ${EASYPAISA_ENV:-sandbox}
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
+        NEXT_PUBLIC_SALES_WHATSAPP: ${SALES_WHATSAPP:-}
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

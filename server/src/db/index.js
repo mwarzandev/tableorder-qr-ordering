@@ -13,8 +13,8 @@ let close = async () => {};
 if (isRealPostgres) {
   const { default: pg } = await import('pg');
   const { drizzle } = await import('drizzle-orm/node-postgres');
-  // Hosted databases (Neon, Supabase, Render) need SSL. A local Postgres usually doesn't:
-  // set DATABASE_SSL=false for those.
+  // Hosted databases (Neon, Supabase, Render) need SSL. Local / Docker Postgres usually doesn't:
+  // set DATABASE_SSL=false for those (docker-compose does this for you).
   const sslSetting = (process.env.DATABASE_SSL || '').toLowerCase();
   const needsSsl = sslSetting ? sslSetting !== 'false' : !/localhost|127\.0\.0\.1/.test(url);
   const pool = new pg.Pool({ connectionString: url, ssl: needsSsl ? { rejectUnauthorized: false } : false });

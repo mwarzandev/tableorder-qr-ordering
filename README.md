@@ -6,7 +6,7 @@ Guests order from a table QR code or online (takeaway / delivery) in English or 
 - **Customers:** they earn points and are invited back on WhatsApp.
 - **Owner:** sees today's sale, cash, stock and who did what, live from anywhere.
 
-**Stack:** Next.js 16 (React 19, Tailwind CSS 4) · Node.js + Express 5 · Socket.io (real-time) · PostgreSQL + Drizzle ORM · JWT auth · zod validation
+**Stack:** Next.js 16 (React 19, Tailwind CSS 4) · Node.js + Express 5 · Socket.io (real-time) · PostgreSQL + Drizzle ORM · JWT auth · zod validation · Docker
 
 | Urdu QR menu | Sizes & add-ons | Delivery checkout |
 |---|---|---|
@@ -97,9 +97,37 @@ tests/
   api-test-v3.mjs          58 API checks (sizes/add-ons, hours, areas, loyalty, refunds, closing, audit, feedback, CSV)
   browser-test.py          19 end-to-end browser checks across guest, kitchen and owner (Playwright)
 docs/DEMO-SCRIPT.md        How to demo the system to a restaurant owner
+docker-compose.yml         Postgres + API + web in one command (see “Run with Docker”)
 ```
 
-## Run locally
+## Run with Docker (recommended)
+
+One command starts everything: **PostgreSQL**, the **API** and the **web app**. You need Docker Desktop (Windows / Mac) or Docker Engine (Linux).
+
+```bash
+cp .env.example .env          # Windows: copy .env.example .env
+# open .env and set POSTGRES_PASSWORD and JWT_SECRET to long random values
+docker compose up -d --build
+docker compose exec server node src/scripts/seed.js   # demo data (only once: it wipes the database)
+```
+
+Open http://localhost:3000. Logins are the same as below.
+
+| Command | What it does |
+|---|---|
+| `docker compose ps` | See whether the three containers are running (and healthy) |
+| `docker compose logs -f server` | Follow the API logs |
+| `docker compose down` | Stop everything (data is kept in the `pgdata` volume) |
+| `docker compose down -v` | Stop and **delete the database** |
+| `docker compose up -d --build` | Rebuild after code changes |
+
+Notes:
+- The web image bakes in `PUBLIC_API_URL` when it is built. If you change it in `.env`, rebuild with `docker compose up -d --build web`.
+- On a real server, set `PUBLIC_WEB_URL` and `PUBLIC_API_URL` to your domains and put HTTPS in front, for example with Caddy or Nginx. Payment gateways need HTTPS.
+- The API refuses to start in production without a proper `JWT_SECRET`. `docker compose` also stops with a clear message if `.env` is missing values.
+- Both images run as a non-root user and have health checks. The web image is a small standalone Next.js server.
+
+## Run locally (without Docker)
 
 Needs Node.js 20.9 or newer. No database install is needed: locally the API uses **PGlite**, a real Postgres that runs inside Node and saves to `server/data/`.
 
