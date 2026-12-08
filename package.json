@@ -1,0 +1,11 @@
+{
+  "name": "tableorder",
+  "private": true,
+  "description": "Restaurant QR ordering system: guest menu, live kitchen screen, owner dashboard",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix web",
+    "seed": "npm run seed --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:web": "npm run dev --prefix web"
+  }
+}
