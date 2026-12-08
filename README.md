@@ -1,246 +1,136 @@
 # TableOrder — Restaurant Management System
 
-Guests order from a table QR code or online (takeaway / delivery) in English or Urdu, and pay with **JazzCash, Easypaisa or card**.
-- **Kitchen:** the order appears **instantly** on the kitchen screen or prints a ticket.
-- **Stock:** every order deducts ingredients from inventory.
-- **Customers:** they earn points and are invited back on WhatsApp.
-- **Owner:** sees today's sale, cash, stock and who did what, live from anywhere.
+A full-stack restaurant ordering and management system. Guests scan a QR code on their table, order from their phone and pay online. The order appears on the kitchen screen instantly, stock is deducted automatically, and the owner sees sales, cash and staff activity live.
 
-**Stack:** Next.js 16 (React 19, Tailwind CSS 4) · Node.js + Express 5 · Socket.io (real-time) · PostgreSQL + Drizzle ORM · JWT auth · zod validation · Docker
+**Tech stack:** Next.js 16 (React 19, Tailwind CSS 4) · Node.js + Express 5 · Socket.io · PostgreSQL + Drizzle ORM · JWT auth · Zod · Docker
 
-| Urdu QR menu | Sizes & add-ons | Delivery checkout |
+![Owner dashboard](docs/01-dashboard.png)
+
+| Guest menu (Urdu) | Sizes & add-ons | Delivery checkout |
 |---|---|---|
-| ![Urdu menu](docs/02-guest-urdu.png) | ![Options](docs/03-option-sheet.png) | ![Checkout](docs/10-delivery-checkout.png) |
+| ![Guest menu](docs/02-guest-urdu.png) | ![Options](docs/03-option-sheet.png) | ![Checkout](docs/10-delivery-checkout.png) |
 
-![Owner dashboard with smart insights](docs/01-dashboard.png)
-![Kitchen screen](docs/05-kitchen.png)
-
-| Day closing | Audit log | Customers |
+| Kitchen screen | Kitchen ticket | Bill |
 |---|---|---|
-| ![Closing](docs/13-closing.png) | ![Audit](docs/17-audit.png) | ![Customers](docs/15-customers.png) |
+| ![Kitchen](docs/05-kitchen.png) | ![KOT](docs/06-kot.png) | ![Bill](docs/19-bill.png) |
+
+| Reports | Day closing | Customers |
+|---|---|---|
+| ![Reports](docs/12-reports.png) | ![Closing](docs/13-closing.png) | ![Customers](docs/15-customers.png) |
 
 ## Features
 
-Every feature solves a real problem a restaurant owner has. See `docs/DEMO-SCRIPT.md` for a 10-minute sales demo (Roman Urdu).
+### Guest ordering
+- **Table QR menu:** each table has its own QR code. Guests open the menu on their phone with no app or login, in **English or Urdu**, with search, photos and live "Only 3 left" / "Sold out" labels.
+- **Sizes and add-ons:** dishes can have options such as Half/Full, spice level or extra cheese. Required choices are enforced and the price updates automatically.
+- **Takeaway and delivery:** an online ordering page with delivery areas (each with its own fee and minimum order), opening hours and a switch to pause online orders on busy nights.
+- **Order tracking:** guests follow their order live, and can edit or cancel it until the kitchen starts cooking.
+- **Promo codes, call waiter and ask for the bill** from the phone.
 
-**Ordering (no mistakes, no waiting)**
-- **Table QR menu** in **English or Urdu**, with search, photos and "Only 3 left" / "Sold out".
-- **Sizes and add-ons**: Half/Full, spice level, extra cheese, make-it-a-meal. Prices and recipes adjust automatically.
-- **Online takeaway / delivery** (`/order`):
-  - delivery areas, each with its own fee and minimum order
-  - opening hours, and a "pause online orders" switch for busy nights
-- **Payments**: JazzCash, Easypaisa or card, plus cash. An online-paid order reaches the kitchen only after the gateway confirms it.
-- **Live tracking, edit or cancel** until cooking starts. Promo codes, call waiter, ask for the bill.
-- **Staff POS** for walk-in and phone orders. A returning customer is recognised by phone number.
+### Payments
+- **JazzCash, Easypaisa, card or cash.** An order paid online reaches the kitchen only after the payment gateway confirms it.
+- **Demo mode:** without merchant keys, a clearly labelled test checkout is used, so the full payment flow can be tried with no real money.
+- **Pay the whole table** at once: all unpaid orders on a table can be paid in one payment.
 
-**Kitchen**
-- Live kitchen screen with a sound for each new order. Each card shows sizes, add-ons, notes, an EDITED badge and a late timer.
-- **Kitchen ticket (KOT) printing** on 80 mm thermal printers, per order or auto-print for every new one.
-- Low-stock warning, and dishes can be switched off.
+### Kitchen
+- **Live kitchen screen** (Socket.io): new orders appear instantly with a sound. Each card shows sizes, add-ons, notes, an "EDITED" badge and a late timer.
+- **Kitchen ticket (KOT) printing** for 80 mm thermal printers, per order or automatically for every new order.
 
-**Control (stops leakage)**
-- **Audit log** records who did what: discounts, cancellations, refunds, price changes, cash pay-outs, failed logins.
-- **Day closing**: expected vs counted cash, pay-ins/pay-outs, cash float for the next shift, and a printable **Z report**.
-- **Refunds**, full or partial (owner only), reflected in reports and the closing.
-- **Reports** for any date range: by day, item, category, order type, payment method and staff, with **Excel (CSV) export**.
-- **Inventory with recipes**: stock is deducted per order (sizes scale the recipe, add-ons use extra ingredients). Includes waste and stock counts with full history.
-- **Smart insights**, for example "Chicken lasts about 1 more day", "Sales up 14% this week", "Rush hour 8–9 pm", slow dishes, unhappy guests, repeat customers.
-- Roles: owner, kitchen and waiter, each with only the permissions they need. Rate limiting on public endpoints and login.
+### Staff POS
+- Staff take walk-in and phone orders from a counter screen. A returning customer is recognised by phone number.
 
-**Growth (brings customers back)**
-- **Customer profiles** by phone number: order history, favourite dishes, total spent.
-- **Loyalty points**: earned on payment, used by staff at the counter, given back if the order is cancelled.
-- **Segments**: regulars, big spenders, new, not seen in 30 days. **WhatsApp offers and bills** in one tap.
-- **Feedback**: guests rate after the meal. 1–3 stars alert the owner instantly; 4–5 stars get a "Review us on Google" button.
+### Owner dashboard
+- **Live overview** of today's sales, orders and cash.
+- **Smart insights** from real data, for example: "Sales up 14% this week", "Rush hour: 8 pm to 9 pm", "Chicken lasts about 1 more day", dishes not sold in 2 weeks, guest rating this week and repeat-customer rate.
+- **Reports** for any date range: by day, dish, category, order type, payment method and staff, with CSV export.
+- **Day closing:** expected vs counted cash, cash in/out during the day, float for the next shift and a printable Z report.
+- **Refunds**, full or partial (owner only), reflected in reports and the day closing.
+- **Audit log:** records who did what, including discounts, cancellations, refunds, price changes, cash payouts and failed logins.
+- **Bills** with tax details (NTN, STRN, tax authority) and a custom footer.
 
-**Tax-ready**
-- Bills show NTN / STRN, the tax authority (FBR / SRB / PRA / KPRA / BRA), invoice numbers and a footer.
-- The data model has a field for the FBR invoice number and prints its QR on the bill.
-- Real-time FBR/PRA/SRB reporting needs the restaurant's own registration and integration credentials; it is not connected yet.
+### Inventory
+- **Recipes:** each dish is linked to its ingredients. Every order deducts stock automatically; sizes scale the recipe and add-ons use their own ingredients.
+- **Low-stock alerts**, waste entries and stock counts with full history.
 
-**Correctness and security**
-- **The server is the source of truth for money.** Prices, totals, discounts, points and tax are all calculated server-side.
-- **Atomic updates for limited things:** stock, promo usage and points never go below zero, even when two guests order at the same moment.
-- **Gateway responses are verified.** JazzCash responses are signature-checked, amounts are matched, and Easypaisa is confirmed through a server-to-server IPN.
-- **Spreadsheet exports are safe to open:** CSV exports neutralise formulas (no spreadsheet injection).
-- **Accounts are protected:** bcrypt passwords, JWT sessions, zod validation on every input.
+### Customers and loyalty
+- **Customer profiles** by phone number: order history, favourite dishes and total spent.
+- **Loyalty points** earned on payment and redeemed at the counter. Points are returned if an order is cancelled.
+- **Segments:** new, regular, VIP and inactive (not seen in 30 days), with one-tap WhatsApp offers and bills.
+- **Feedback:** guests rate their meal. A 1–3 star rating alerts the owner instantly; a 4–5 star rating shows a "Review us on Google" button.
 
-## Project structure
+### Staff roles
+- **Owner, kitchen and waiter** accounts, each with only the permissions it needs.
 
-```
-server/                    Node.js API + Socket.io
-  src/index.js             Express app, realtime server
-  src/db/                  Tables (Drizzle) + auto migrations
-  src/services/
-    orders.js              Create / edit / cancel orders (shared by guest and staff)
-    pricing.js             Totals, promo codes
-    inventory.js           Recipes, atomic stock deduction, low stock
-    payments.js            Payment records, demo / live mode
-    loyalty.js             Customers and points
-    hours.js               Opening hours
-    gateways/jazzcash.js   JazzCash hosted checkout + signature
-    gateways/easypaisa.js  Easypaisa hosted checkout + IPN
-  src/routes/              public (guest), auth, menu, tables, orders, promos, inventory, payments,
-                           reports, analytics (range/CSV/insights), closing, customers (CRM, audit, feedback)
-  src/scripts/seed.js      Demo data
-web/                       Next.js frontend
-  app/t/[token]/           Table QR menu
-  app/order/               Online takeaway / delivery ordering
-  app/track/[token]/       Order tracking, edit, cancel, pay
-  app/pay/                 Demo checkout + payment result
-  app/kitchen/             Kitchen display
-  app/kitchen/ticket/[id]/ Printable kitchen ticket (KOT)
-  app/admin/               Dashboard, orders, POS, customers, feedback, promos, reports, day closing,
-                           inventory, audit log, menu & recipes, tables, staff, settings
-tests/
-  api-test.mjs             74 API checks (stock race, promos, edits, payments, signatures)
-  api-test-v3.mjs          59 API checks (sizes/add-ons, hours, areas, loyalty, refunds, closing, audit, feedback, CSV)
-  browser-test.py          19 end-to-end browser checks across guest, kitchen and owner (Playwright)
-docs/DEMO-SCRIPT.md        How to demo the system to a restaurant owner
-docker-compose.yml         Postgres + API + web in one command (see “Run with Docker”)
-```
+## Security and correctness
+- All prices, discounts, points and taxes are calculated on the **server**, never trusted from the browser.
+- Stock, promo usage and points are updated **atomically**, so they never go below zero even when two guests order at the same moment.
+- Payment gateway responses are **verified** (JazzCash signature check, amount match, Easypaisa server-to-server IPN).
+- Passwords hashed with bcrypt, JWT sessions, Zod validation on every input, rate limiting on login and public endpoints, and CSV exports protected against spreadsheet formula injection.
 
-## Run with Docker (recommended)
+## Run locally
 
-One command starts everything: **PostgreSQL**, the **API** and the **web app**. You need Docker Desktop (Windows / Mac) or Docker Engine (Linux).
-
-```bash
-cp .env.example .env          # Windows: copy .env.example .env
-# open .env and set POSTGRES_PASSWORD and JWT_SECRET to long random values
-docker compose up -d --build
-docker compose exec server node src/scripts/seed.js   # demo data (only once: it wipes the database)
-```
-
-Open http://localhost:3000. Logins are the same as below.
-
-| Command | What it does |
-|---|---|
-| `docker compose ps` | See whether the three containers are running (and healthy) |
-| `docker compose logs -f server` | Follow the API logs |
-| `docker compose down` | Stop everything (data is kept in the `pgdata` volume) |
-| `docker compose down -v` | Stop and **delete the database** |
-| `docker compose up -d --build` | Rebuild after code changes |
-
-Notes:
-- The web image bakes in `PUBLIC_API_URL` when it is built. If you change it in `.env`, rebuild with `docker compose up -d --build web`.
-- On a real server, set `PUBLIC_WEB_URL` and `PUBLIC_API_URL` to your domains and put HTTPS in front, for example with Caddy or Nginx. Payment gateways need HTTPS.
-- The API refuses to start in production without a proper `JWT_SECRET`. `docker compose` also stops with a clear message if `.env` is missing values.
-- Both images run as a non-root user and have health checks. The web image is a small standalone Next.js server.
-
-## Run locally (without Docker)
-
-Needs Node.js 20.9 or newer. No database install is needed: locally the API uses **PGlite**, a real Postgres that runs inside Node and saves to `server/data/`.
+Needs **Node.js 20.9+**. No database install is needed: locally the API uses **PGlite**, an embedded Postgres that saves to `server/data/`.
 
 ```bash
 # 1. API
 cd server
 npm install
 cp .env.example .env
-npm run seed        # demo menu, recipes, stock, promo codes, 8 tables, staff, 6 days of sales
+npm run seed        # demo menu, tables, staff and sample sales
 npm run dev         # http://localhost:4000
 
-# 2. Frontend (new terminal)
+# 2. Web app (new terminal)
 cd web
 npm install
 cp .env.example .env.local
 npm run dev         # http://localhost:3000
 ```
 
-Open:
-- http://localhost:3000 — landing page with demo links
-- http://localhost:3000/t/demo-table-1 — table 1 QR menu
-- http://localhost:3000/order — online takeaway / delivery
-- http://localhost:3000/kitchen — kitchen screen
-- http://localhost:3000/admin — owner dashboard
+## Run with Docker
 
-Demo logins (password `demo1234`): `owner@demo.com`, `kitchen@demo.com`, `waiter@demo.com`
-Promo codes: `WELCOME10` (10% on Rs 1000+, max Rs 500), `FLAT200` (Rs 200 off on Rs 1500+)
+Starts **PostgreSQL**, the **API** and the **web app** together.
 
-## Online payments
-
-Each provider runs in one of two modes:
-
-| Mode | When | What happens |
-|---|---|---|
-| **Demo** | Merchant keys are empty (default) | A built-in, clearly labelled test checkout. The guest can approve or fail the payment, so the whole flow can be shown to recruiters or clients with no merchant account. |
-| **Live** | Merchant keys are set in `server/.env` | The guest goes to the real JazzCash / Easypaisa hosted page. Card details never touch this server. |
-
-**JazzCash** (wallet + cards). Get a Merchant ID, Password and Integrity Salt from the JazzCash sandbox / merchant portal:
-```
-JAZZCASH_MERCHANT_ID=...
-JAZZCASH_PASSWORD=...
-JAZZCASH_INTEGRITY_SALT=...
-JAZZCASH_ENV=sandbox        # live when approved
-```
-Return URL used: `<PUBLIC_API_URL>/api/payments/jazzcash/return`
-
-**Easypaisa (Easypay).** Get a Store ID and Hash Key from the Easypay merchant portal, and set the portal's IPN URL to `<PUBLIC_API_URL>/api/payments/easypaisa/ipn`:
-```
-EASYPAISA_STORE_ID=...
-EASYPAISA_HASH_KEY=...
-EASYPAISA_ENV=sandbox
+```bash
+cp .env.example .env          # then set POSTGRES_PASSWORD and JWT_SECRET
+docker compose up -d --build
+docker compose exec server node src/scripts/seed.js   # demo data (run once, it wipes the database)
 ```
 
-Also set `PUBLIC_API_URL` and `PUBLIC_WEB_URL` to your live addresses so the gateways send customers back to the right place.
+## Try it
 
-> The JazzCash request and response signing is covered by automated tests. The Easypaisa integration follows Easypay's hosted-checkout flow, but merchant setups differ, so run a few sandbox payments with your own store before going live. Neither gateway has been tried against the real sandbox from this codebase yet.
+| Page | URL |
+|---|---|
+| Home | http://localhost:3000 |
+| Table 1 QR menu | http://localhost:3000/t/demo-table-1 |
+| Online takeaway / delivery | http://localhost:3000/order |
+| Kitchen screen | http://localhost:3000/kitchen |
+| Owner dashboard | http://localhost:3000/admin |
+
+**Demo logins** (password `demo1234`): `owner@demo.com`, `kitchen@demo.com`, `waiter@demo.com`
+**Promo codes:** `WELCOME10` (10% off on Rs 1000+), `FLAT200` (Rs 200 off on Rs 1500+)
 
 ## Tests
 
-Each suite expects a freshly seeded API. `DISABLE_RATE_LIMIT=1` lets the tests send many requests quickly.
-```bash
-cd server && rm -rf data && npm run seed
-DISABLE_RATE_LIMIT=1 JAZZCASH_MERCHANT_ID=MC12345 JAZZCASH_PASSWORD=testpass JAZZCASH_INTEGRITY_SALT=3vv9wu3a18 npm start
-JAZZCASH_INTEGRITY_SALT=3vv9wu3a18 node ../tests/api-test.mjs
+- `tests/api-test.mjs`: 74 API checks (stock race conditions, promos, order edits, payments, signatures)
+- `tests/api-test-v3.mjs`: 59 API checks (sizes/add-ons, opening hours, delivery areas, loyalty, refunds, day closing, audit, feedback, CSV)
+- `tests/browser-test.py`: 19 end-to-end browser checks across guest, kitchen and owner (Playwright)
 
-# reseed, then:
-DISABLE_RATE_LIMIT=1 npm start
-node ../tests/api-test-v3.mjs
+Each suite runs against a freshly seeded API started with `DISABLE_RATE_LIMIT=1`.
 
-# reseed, start the API (no payment keys) and the web app, then:
-pip install playwright && playwright install chromium
-python3 ../tests/browser-test.py
+## Project structure
+
 ```
-
-## Deploy (live demo)
-
-Three parts: the database, the API and the frontend. All three hosts below have free plans; check their current limits when you sign up.
-
-**1. Database — Neon (or Supabase).** Create a project and copy the `postgresql://...` connection string.
-
-**2. API — Render.** Create a new Web Service from this repo.
-- Root directory: `server` · Build command: `npm install` · Start command: `npm start`
-- Environment variables:
-  - `DATABASE_URL`: the Neon connection string
-  - `JWT_SECRET`: a long random string
-  - `NODE_ENV=production`, `APP_TZ=Asia/Karachi`
-  - `CLIENT_URL` and `PUBLIC_WEB_URL`: your Vercel URL
-  - `PUBLIC_API_URL`: your Render URL
-  - Payment keys (optional; without them the demo mode is used)
-- Tables are created automatically on first start. To load demo data once, run from your laptop inside `server/`: `DATABASE_URL="postgresql://..." npm run seed`
-  ⚠️ The seed script **deletes all existing data**, so use it only for the demo.
-- Render's free plan sleeps after inactivity, so open the API URL a minute before a demo. Always set `DATABASE_URL` in production: without it the local PGlite folder is used, and it is wiped on every redeploy.
-
-**3. Frontend — Vercel.** Create a new project from this repo.
-- Root directory: `web`
-- Environment variable: `NEXT_PUBLIC_API_URL` = your Render URL
-- After the first deploy, print the QR codes from **Tables & QR**. They point to your live URL.
-
-## API overview
-
-| Method | Path | Who |
-|---|---|---|
-| GET | `/api/public/config`, `/api/public/menu` | Guest |
-| POST | `/api/public/orders` (dine-in / takeaway / delivery) | Guest |
-| POST | `/api/public/promo/check` | Guest |
-| GET / PUT | `/api/public/track/:trackToken` (status / edit) | Guest |
-| POST | `/api/public/track/:trackToken/cancel` · `/pay-cash` | Guest |
-| POST | `/api/public/payments/start` · GET `/api/public/payments/:ref` | Guest |
-| POST | `/api/payments/jazzcash/return` · `/api/payments/easypaisa/postback` · `/ipn` | Gateways |
-| POST | `/api/auth/login` | Staff |
-| GET / POST | `/api/orders` (list / POS order) | Staff |
-| PATCH | `/api/orders/:id/status` · `/pay` · `/discount` · PUT `/items` | Staff (roles vary) |
-| GET | `/api/reports/today` | Owner |
-| CRUD | `/api/menu/*`, `/api/tables`, `/api/promos`, `/api/inventory/*`, `/api/auth/users` | Owner |
-
-**Socket.io events:** `order:new`, `order:updated`, `request:new`, `request:resolved`, `inventory:low`, `feedback:low` (staff); `order:updated` (a guest's own order), `payment:updated` (payment result page), `menu:changed` (sold-out refresh).
+server/              Node.js API (Express + Socket.io)
+  src/db/            Database schema (Drizzle) and automatic migrations
+  src/routes/        API endpoints
+  src/services/      Orders, pricing, inventory, payments, loyalty, opening hours
+  src/scripts/       Demo data seed
+web/                 Next.js frontend
+  app/t/[token]/     Table QR menu
+  app/order/         Online takeaway / delivery
+  app/track/         Order tracking
+  app/kitchen/       Kitchen screen and tickets
+  app/admin/         Owner dashboard, POS, reports, inventory, customers, settings
+tests/               API and browser tests
+docker-compose.yml   Postgres + API + web
+```
