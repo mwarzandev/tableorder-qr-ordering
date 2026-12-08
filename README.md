@@ -4,6 +4,23 @@ A full-stack restaurant ordering and management system. Guests scan a QR code on
 
 **Tech stack:** Next.js 16 (React 19, Tailwind CSS 4) · Node.js + Express 5 · Socket.io · PostgreSQL + Drizzle ORM · JWT auth · Zod · Docker
 
+## Live demo
+
+**https://tableorder-qr-ordering.vercel.app**
+
+| Try | Link |
+|---|---|
+| Table QR menu (guest) | [/t/demo-table-1](https://tableorder-qr-ordering.vercel.app/t/demo-table-1) |
+| Online takeaway / delivery | [/order](https://tableorder-qr-ordering.vercel.app/order) |
+| Kitchen screen | [/kitchen](https://tableorder-qr-ordering.vercel.app/kitchen) |
+| Owner dashboard | [/admin](https://tableorder-qr-ordering.vercel.app/admin) |
+
+**Logins** (password `demo1234`): `owner@demo.com` · `kitchen@demo.com` · `waiter@demo.com`
+
+Open the kitchen screen on one device and place an order from the table menu on another: the order appears instantly. Online payments run in demo mode, so no real money is charged.
+
+> Hosted on free plans (web on Vercel, API on Render with Docker, database on Neon). The API sleeps when idle, so the first request can take up to a minute.
+
 ![Owner dashboard](docs/01-dashboard.png)
 
 | Guest menu (Urdu) | Sizes & add-ons | Delivery checkout |
