@@ -1,4 +1,4 @@
-# TableOrder — Restaurant Management System for Pakistan
+# TableOrder — Restaurant Management System
 
 Guests order from a table QR code or online (takeaway / delivery) in English or Urdu, and pay with **JazzCash, Easypaisa or card**.
 - **Kitchen:** the order appears **instantly** on the kitchen screen or prints a ticket.
@@ -93,8 +93,8 @@ web/                       Next.js frontend
   app/admin/               Dashboard, orders, POS, customers, feedback, promos, reports, day closing,
                            inventory, audit log, menu & recipes, tables, staff, settings
 tests/
-  api-test.mjs             73 API checks (stock race, promos, edits, payments, signatures)
-  api-test-v3.mjs          58 API checks (sizes/add-ons, hours, areas, loyalty, refunds, closing, audit, feedback, CSV)
+  api-test.mjs             74 API checks (stock race, promos, edits, payments, signatures)
+  api-test-v3.mjs          59 API checks (sizes/add-ons, hours, areas, loyalty, refunds, closing, audit, feedback, CSV)
   browser-test.py          19 end-to-end browser checks across guest, kitchen and owner (Playwright)
 docs/DEMO-SCRIPT.md        How to demo the system to a restaurant owner
 docker-compose.yml         Postgres + API + web in one command (see “Run with Docker”)
@@ -199,7 +199,7 @@ node ../tests/api-test-v3.mjs
 
 # reseed, start the API (no payment keys) and the web app, then:
 pip install playwright && playwright install chromium
-python3 tests/browser-test.py
+python3 ../tests/browser-test.py
 ```
 
 ## Deploy (live demo)
@@ -243,4 +243,4 @@ Three parts: the database, the API and the frontend. All three hosts below have 
 | GET | `/api/reports/today` | Owner |
 | CRUD | `/api/menu/*`, `/api/tables`, `/api/promos`, `/api/inventory/*`, `/api/auth/users` | Owner |
 
-**Socket.io events:** `order:new`, `order:updated`, `request:new`, `request:resolved`, `inventory:low` (staff); `order:updated` (a guest's own order), `payment:updated` (payment result page), `menu:changed` (sold-out refresh).
+**Socket.io events:** `order:new`, `order:updated`, `request:new`, `request:resolved`, `inventory:low`, `feedback:low` (staff); `order:updated` (a guest's own order), `payment:updated` (payment result page), `menu:changed` (sold-out refresh).
